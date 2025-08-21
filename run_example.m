@@ -1,0 +1,52 @@
+%% script for computing the bounds on the error in methods for solving 
+%       block least squares problems following the paper [Meurant, Papez, 
+%       Tichy: Block conjugate gradient methods with error norm estimates 
+%       for least squares problems]
+%
+% G. Meurant, J. Papez, P. Tichy, August 2025
+%       https://github.com/JanPapez/Block-CGlike-methods-with-error-estimate
+
+clear; addpath('./src');
+
+% choose the test problem
+s = 2;
+[A,B,L,opt.it,sigmamin] = define_problem(3, s);
+
+% initial guess
+X = zeros(size(A,2),s);
+
+%% computing the upper bound and the adaptive lower bound
+opt.estimateUB = 1;
+opt.mu = (sigmamin^2)*(1-1e-4);
+
+opt.estimateLB = 1;
+
+% running the algorithm
+fprintf("DR-CGLS ... ");
+tic; [~, ~, results] = DR_CGLS(A,B,X,L,opt); toc;
+% fprintf("BLSQR ... ");
+% tic; [X_BLSQR, ~, results] = KT_BLSQR(A,B,X,L,opt); toc;
+
+% plotting the results (bounds in all iterations)
+
+for j = 1:s
+    figure;
+    semilogy(real((results{j}.UB)), 'b-.'); hold on
+    semilogy(real((results{j}.LB)), 'm--'); hold off
+    legend('upper bound', 'adaptive lower bound'); 
+    title(sprintf('system #%d', j))
+
+    fprintf('*** Summary: error in solving %d-th system %e estimated (LB) at iteration %d with delay %d \n', ...
+    j, results{j}.LBxl, results{j}.ell, results{j}.d);
+end
+
+
+figure;
+semilogy(real((results{s+1}.UB)), 'b-.'); hold on
+semilogy(real((results{s+1}.LB)), 'm--'); hold off
+legend('upper bound', 'adaptive lower bound'); 
+title('trace')
+
+fprintf('*** Summary: trace error %e estimated at iteration %d with delay %d \n\n', ...
+    results{s+1}.LBxl, results{j}.ell, results{s+1}.d);
+
