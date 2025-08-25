@@ -6,14 +6,17 @@
 % G. Meurant, J. Papez, P. Tichy, August 2025
 %       https://github.com/JanPapez/Block-CGlike-methods-with-error-estimate
 
-clear; addpath('./src');
+clear;  
 
 % choose the test problem
 s = 2;
-[A,B,L,opt.it,sigmamin] = define_problem(3, s);
+[A,B,L,opt.it,sigmamin] = define_problem(2, s);
 
 % initial guess
 X = zeros(size(A,2),s);
+
+% exact solution
+opt.solution = A\B;
 
 %% computing the upper bound and the adaptive lower bound
 opt.estimateUB = 1;
@@ -31,9 +34,10 @@ tic; [~, ~, results] = DR_CGLS(A,B,X,L,opt); toc;
 
 for j = 1:s
     figure;
-    semilogy(real((results{j}.UB)), 'b-.'); hold on
-    semilogy(real((results{j}.LB)), 'm--'); hold off
-    legend('upper bound', 'adaptive lower bound'); 
+    semilogy(real((results{j}.UB)), 'b-.','LineWidth',1.5); hold on
+    semilogy(real((results{j}.LB)), 'm--','LineWidth',1.5); 
+    semilogy(real((results{j}.error)), 'r-'); hold off
+    legend('upper bound', 'adaptive lower bound', 'error'); 
     title(sprintf('system #%d', j))
 
     fprintf('*** Summary: error in solving %d-th system %e estimated (LB) at iteration %d with delay %d \n', ...
@@ -42,9 +46,10 @@ end
 
 
 figure;
-semilogy(real((results{s+1}.UB)), 'b-.'); hold on
-semilogy(real((results{s+1}.LB)), 'm--'); hold off
-legend('upper bound', 'adaptive lower bound'); 
+semilogy(real((results{s+1}.UB)), 'b-.','LineWidth',1.5); hold on
+semilogy(real((results{s+1}.LB)), 'm--','LineWidth',1.5); 
+semilogy(real((results{s+1}.error)), 'r-'); hold off
+legend('upper bound', 'adaptive lower bound', 'error'); 
 title('trace')
 
 fprintf('*** Summary: trace error %e estimated at iteration %d with delay %d \n\n', ...
