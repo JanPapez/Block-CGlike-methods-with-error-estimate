@@ -22,6 +22,19 @@ Phibar = Beta;
 Rhobar = Alpha';
 
 try
+    if size(opt.solution) == size(X)
+        opt.solution_available = 1;
+        err = zeros(s,opt.it);
+        Y = A*(opt.solution - X); 
+        err(:,1) = diag(Y'*Y)';
+    else
+        opt.solution_available = 0;
+    end
+catch
+    opt.solution_available = 0;
+end
+
+try
     if opt.estimateLB
         for j = 1:s+1
             es{j} = adaptive(0);
@@ -72,6 +85,11 @@ for k = 1:opt.it
     X = X + P*Phi;
     W = V - P*Omega;  
 
+    if opt.solution_available
+        Y = A*(opt.solution - X); 
+        err(:,k+1) = diag(Y'*Y)';
+    end
+
     Theta = Phi'*Phi;
     if opt.estimateLB
         add = diag(Theta)';
@@ -96,6 +114,13 @@ X = M'\X;
 R = B - A*X;
 
 %% output
+if opt.solution_available
+    for j = 1:s
+        results{j}.error = sqrt(err(j,:));
+    end
+    results{s+1}.error = sqrt(sum(err));
+end
+
 if opt.estimateLB 
     for j = 1:s+1
         % index of the last iteration, associated with the computed approximation x
