@@ -1,4 +1,4 @@
-function [A,B,L,maxit,sigmamin] = define_problem(prob_number, s)
+function [A,B,L,maxit,sigmamin,name] = define_problem(prob_number, s)
 %% definition of test problems used in [Meurant, Papez, Tichy: Block 
 %       conjugate gradient methods with error norm estimates for least 
 %       squares problems]
@@ -9,6 +9,8 @@ function [A,B,L,maxit,sigmamin] = define_problem(prob_number, s)
 
 switch prob_number
     case 1 % test problem P(80, 40, 1, 3) from [Paige, Saunders (1982)]
+        name = "P(80, 40, 1, 3)";
+
         n = 80; m = 40; d = 1; p = 3; maxit = 60;
 
         y = sin(4*pi*(1:n)')/n; y = y/norm(y);
@@ -48,11 +50,13 @@ switch prob_number
 
 
     case 2 % polynomial fitting problem
+        name = "polyfit (n = 3000, m = 50)";
 
         [A,B] = blchfit(3000, 50, s);
         maxit = 18;
 
     case 3
+        name = "polyfit (n = 3000, m = 300)";
 
         [A,B] = blchfit(3000, 300,s);
         maxit = 80;
