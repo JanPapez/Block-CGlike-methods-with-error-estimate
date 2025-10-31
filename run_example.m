@@ -11,7 +11,7 @@ clear;
 % choose the test problem (1, 2, or 3)
 problem_number = 1;
 % number of rhs
-s = 2; 
+s = 1; 
 [A,B,L,opt.it,sigmamin,name] = define_problem(problem_number, s);
 
 % initial guess

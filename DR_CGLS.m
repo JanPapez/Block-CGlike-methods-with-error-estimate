@@ -107,14 +107,22 @@ if opt.estimateLB
     for j = 1:s+1
         % index of the last iteration, associated with the computed approximation x
         results{j}.k = k;
-        % index of last iteration with accepted error estimate
-        results{j}.ell = length(es{j}.estim);
-        % adaptively chosen delay for estimating the error at the ell-th iteration 
-        results{j}.d = es{j}.delay(end);
-        % lower bound in the iterations 1:ell
-        results{j}.LB   = es{j}.estim;
-        % estimated error (lower bound) at the ell-th iteration   
-        results{j}.LBxl = es{j}.estim(end);
+        
+        if ~isempty(es{j}.estim) % the estimate was computed for at least initial iteration
+            % index of last iteration with accepted error estimate
+            results{j}.ell = length(es{j}.estim);
+            % adaptively chosen delay for estimating the error at the ell-th iteration 
+            results{j}.d = es{j}.delay(end);
+            % lower bound in the iterations 1:ell
+            results{j}.LB   = es{j}.estim;
+            % estimated error (lower bound) at the ell-th iteration   
+            results{j}.LBxl = es{j}.estim(end);
+        else % the estimate was not computed even in the initial iteration
+            results{j}.ell = -1;
+            results{j}.d = Inf;
+            results{j}.LB   = [];
+            results{j}.LBxl = Inf;
+        end
     end
 end
 
